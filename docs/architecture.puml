@@ -1,40 +1,27 @@
 @startuml
-title WT32 Wake Bridge
+!pragma layout smetana
+title 外网开机流程
+left to right direction
 
 skinparam defaultFontName Microsoft YaHei
 skinparam backgroundColor #F5F7FB
 skinparam shadowing false
 skinparam roundcorner 10
-skinparam sequence {
-  ArrowColor #245CB1
-  LifeLineBorderColor #BAC8DC
-  ParticipantBackgroundColor #FFFFFF
-  ParticipantBorderColor #C9D5E6
-  ParticipantFontColor #182D4B
-  GroupBorderColor #C9D5E6
-  GroupHeaderFontColor #182D4B
-  GroupBackgroundColor #E6EEF9
+skinparam ArrowColor #245CB1
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #B6C6DD
+  FontColor #182D4B
 }
 
-hide footbox
-participant "远程浏览器" as Browser
-box "公网服务器" #EAF0F8
-  participant "Nginx / Python 网关" as Gateway
-  participant "Mosquitto" as Broker
-end box
-participant "WT32-ETH01" as Board
-participant "电脑" as PC
+rectangle "远程浏览器" as Browser
+rectangle "公网网关\nNginx / Python" as Gateway
+rectangle "MQTT Broker\nMosquitto" as Broker
+rectangle "开机卡\nWT32-ETH01" as Board
+rectangle "目标电脑" as PC
 
-group 外网开机
-  Browser -> Gateway : HTTPS /wake
-  Gateway -> Broker : 发布 MQTT 开机指令
-  Broker -> Board : 通过 WSS / Wi-Fi 转发
-  Board -> PC : 通过 RJ45 发送魔术包
-end
-
-group 有线配置 Wi-Fi
-  PC -> Board : 网线直连 · 192.168.77.2
-  Board --> PC : 返回 Wi-Fi 配置页
-  PC -> Board : 扫描、添加、切换或删除 Wi-Fi
-end
+Browser --> Gateway : HTTPS /wake
+Gateway --> Broker : MQTT
+Broker --> Board : WSS / Wi-Fi
+Board --> PC : RJ45 魔术包
 @enduml
