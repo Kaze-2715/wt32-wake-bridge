@@ -1,0 +1,7 @@
+.pio/
+__pycache__/
+.env
+*.local
+*.bin
+*.elf
+*.map

@@ -1,0 +1,16 @@
+[Unit]
+Description=HTTPS to MQTT for the remote wake button
+After=wt32-mqtt.service
+Wants=wt32-mqtt.service
+
+[Service]
+EnvironmentFile=/opt/wt32-wol/wake.env
+ExecStart=/usr/bin/python3 /opt/wt32-wol/gateway.py
+LoadCredential=http-password:/opt/wt32-wol/secrets/http-password
+LoadCredential=mqtt-password:/opt/wt32-wol/secrets/mqtt-password
+DynamicUser=yes
+NoNewPrivileges=yes
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

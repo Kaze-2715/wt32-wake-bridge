@@ -1,0 +1,13 @@
+[Unit]
+Description=Dedicated MQTT broker for the WT32 wake button
+After=network.target
+
+[Service]
+ExecStart=/usr/sbin/mosquitto -c /opt/wt32-wol/broker/mosquitto.conf
+LoadCredential=passwords:/opt/wt32-wol/secrets/passwords
+DynamicUser=yes
+NoNewPrivileges=yes
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

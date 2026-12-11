@@ -1,0 +1,5 @@
+user wake-board
+topic read wt32/desktop/wake
+
+user wake-web
+topic write wt32/desktop/wake
