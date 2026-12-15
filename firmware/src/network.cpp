@@ -13,6 +13,7 @@
 namespace {
 constexpr size_t capacity = 12;
 constexpr uint32_t dhcpTimeout = 30000;
+constexpr uint32_t wifiCheckInterval = 120000;
 const IPAddress portalAddress(192, 168, 77, 2);
 const IPAddress computerAddress(192, 168, 77, 1);
 WebServer portal(portalAddress, 80);
@@ -40,6 +41,7 @@ char targetSsid[33] = {};
 enum class State { Idle, TryingSaved, Connected, TryingCandidate, Restoring };
 State state = State::Idle;
 size_t nextNetwork = 0;
+uint32_t lastWifiCheck = 0;
 uint32_t dhcpDeadline = 0;
 std::atomic<bool> attemptFailed{false};
 bool portalActive = false;
@@ -436,6 +438,7 @@ void beginNetwork() {
     if (!settings.mqtt[0]) {
         Serial.println("Waiting for serial configuration");
     }
+    lastWifiCheck = millis();
     tryNext();
 }
 
@@ -491,6 +494,16 @@ void serviceNetwork() {
         nextNetwork = 0;
         tryNext();
         return;
+    }
+    const uint32_t now = millis();
+    if (now - lastWifiCheck >= wifiCheckInterval) {
+        lastWifiCheck = now;
+        if (!online && !connecting() && settings.networks[0].ssid[0]) {
+            Serial.println("Retrying saved Wi-Fi networks");
+            nextNetwork = 0;
+            tryNext();
+            return;
+        }
     }
     if (!connecting()) {
         return;
